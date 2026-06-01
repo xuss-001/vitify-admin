@@ -20,6 +20,11 @@ watch(drawerImageShow, (val) => {
   appStore.setDrawerImageShow(val)
 })
 const vuetify = useVuetify()
+const savedPrimaryColor = localStorage.getItem('theme-primary')
+if (savedPrimaryColor) {
+  vuetify!.theme.themes.light.primary = savedPrimaryColor
+  vuetify!.theme.themes.dark.primary = savedPrimaryColor
+}
 const color = computed({
   get() {
     return localStorage.getItem('theme-primary') || vuetify!.theme.themes.light.primary as string
