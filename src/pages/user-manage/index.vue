@@ -24,10 +24,17 @@ const loading = ref(true)
 
 const users = ref<IUserData[]>([])
 const groups = ref<Group[]>([])
-getGroups().then((promise) => (groups.value = promise.data))
+getGroups()
+  .then((promise) => (groups.value = promise.data))
+  .catch((e) => {
+    Message.error(e)
+  })
 getUsers()
   .then((promise) => {
     users.value = promise.data
+  })
+  .catch((e) => {
+    Message.error(e)
   })
   .finally(() => {
     loading.value = false
@@ -64,6 +71,47 @@ function showDialogDelete(id: number) {
     }
   })
 }
+
+const dialogEdit = ref(false)
+const editingUser = ref<Partial<IUserData>>({})
+const editForm = ref({
+  name: '',
+  email: '',
+  groups: [] as number[],
+})
+const editValid = ref(true)
+const editWaiting = ref(false)
+const nameRules = [
+  (v: string) => !!v || t('pleaseEnter', [t('name')]),
+]
+
+function showDialogEdit(user: IUserData) {
+  editingUser.value = { ...user }
+  editForm.value = {
+    name: user.name || '',
+    email: user.email || '',
+    groups: [...user.groups],
+  }
+  dialogEdit.value = true
+}
+
+async function saveEdit() {
+  if (!editValid.value) return
+  try {
+    editWaiting.value = true
+    await updateUser({
+      id: editingUser.value.id,
+      ...editForm.value,
+    })
+    Message.success(t('edit'))
+    users.value = (await getUsers()).data
+    dialogEdit.value = false
+  } catch (e) {
+    Message.error(e)
+  } finally {
+    editWaiting.value = false
+  }
+}
 </script>
 
 <template>
@@ -78,7 +126,7 @@ function showDialogDelete(id: number) {
             :loading="loading"
           >
             <template #item.username="{ item }">
-              <router-link :to="item.username">{{ item.username }}</router-link>
+              <router-link :to="item.id.toString()">{{ item.username }}</router-link>
             </template>
             <template #item.groups="{ item }">
               <v-chip
@@ -97,7 +145,7 @@ function showDialogDelete(id: number) {
                 class="mr-1"
                 size="20"
                 :title="t('edit')"
-                @click="() => {}"
+                @click="showDialogEdit(item)"
               >
                 mdi-pencil
               </v-icon>
@@ -111,6 +159,53 @@ function showDialogDelete(id: number) {
             </template>
           </v-data-table>
           <DialogConfirm ref="dialogDelete" />
+          <v-dialog v-model="dialogEdit" max-width="500px">
+            <v-card>
+              <v-card-title class="font-weight-bold">
+                {{ t('edit') }}: {{ editingUser.username }}
+              </v-card-title>
+              <v-card-text>
+                <v-form v-model="editValid">
+                  <v-text-field
+                    :label="t('name')"
+                    v-model="editForm.name"
+                    :rules="nameRules"
+                    prepend-icon="mdi-account"
+                  />
+                  <v-text-field
+                    :label="t('email')"
+                    v-model="editForm.email"
+                    prepend-icon="mdi-email"
+                  />
+                  <v-select
+                    :label="t('group')"
+                    v-model="editForm.groups"
+                    :items="groups"
+                    item-text="name"
+                    item-value="id"
+                    multiple
+                    chips
+                    prepend-icon="mdi-account-group"
+                  />
+                </v-form>
+              </v-card-text>
+              <v-card-actions>
+                <v-spacer />
+                <v-btn text @click="dialogEdit = false">{{
+                  t('cancel')
+                }}</v-btn>
+                <v-btn
+                  color="primary"
+                  :loading="editWaiting"
+                  :disabled="!editValid"
+                  @click="saveEdit"
+                >
+                  {{ t('submit') }}
+                </v-btn>
+                <v-spacer />
+              </v-card-actions>
+            </v-card>
+          </v-dialog>
         </v-head-card>
       </v-col>
     </v-row>
