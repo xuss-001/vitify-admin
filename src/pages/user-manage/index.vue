@@ -11,7 +11,7 @@ import type { DataTableHeader } from 'vuetify'
 import { formatTime } from '@/utils/date'
 import DialogConfirm from '@/components/DialogConfirm.vue'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const headers: DataTableHeader[] = [
   { text: t('username'), value: 'username' },
   { text: t('group'), value: 'groups' },
