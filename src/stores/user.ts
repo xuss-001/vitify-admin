@@ -45,7 +45,7 @@ export const useUserStore = defineStore('user', {
       this.id = user.id
     },
     logOut() {
-      ;['access', 'refresh', 'username'].forEach((k) =>
+      ;['access', 'refresh', 'username', 'id'].forEach((k) =>
         localStorage.removeItem(k),
       )
       this.$reset()
@@ -53,7 +53,7 @@ export const useUserStore = defineStore('user', {
     async refreshToken() {
       const response = await refreshToken(localStorage.getItem('refresh')!)
       localStorage.setItem('access', response.data.accessToken)
-      localStorage.setItem('fresh', response.data.refreshToken)
+      localStorage.setItem('refresh', response.data.refreshToken)
       this.token = response.data.accessToken
       return response
     },
