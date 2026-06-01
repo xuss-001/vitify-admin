@@ -51,7 +51,12 @@ export const useUserStore = defineStore('user', {
       this.$reset()
     },
     async refreshToken() {
-      const response = await refreshToken(localStorage.getItem('refresh')!)
+      const refresh = localStorage.getItem('refresh')
+      if (!refresh) {
+        this.logOut()
+        throw new Error('No refresh token available')
+      }
+      const response = await refreshToken(refresh)
       localStorage.setItem('access', response.data.accessToken)
       localStorage.setItem('refresh', response.data.refreshToken)
       this.token = response.data.accessToken
