@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { watch } from 'vue'
 import { useAppStore } from '@/stores/app'
 import { useVuetify } from '@/composables/useVuetify'
 import { useDark, useToggle } from '@vueuse/core'
@@ -9,13 +10,19 @@ import drawer3 from '@/assets/images/drawer/3.jpg'
 const appStore = useAppStore()
 const { t } = useI18n()
 const { drawerImage, drawerImageShow } = storeToRefs(appStore)
-if (drawerImage.value) {
-  drawerImage.value = drawer1
+if (!drawerImage.value) {
+  appStore.setDrawerImage(drawer1)
 }
+watch(drawerImage, (val) => {
+  appStore.setDrawerImage(val)
+})
+watch(drawerImageShow, (val) => {
+  appStore.setDrawerImageShow(val)
+})
 const vuetify = useVuetify()
 const color = computed({
   get() {
-    return vuetify!.theme.themes.light.primary as string
+    return localStorage.getItem('theme-primary') || vuetify!.theme.themes.light.primary as string
   },
   set(val: string) {
     localStorage.setItem('theme-primary', val)
