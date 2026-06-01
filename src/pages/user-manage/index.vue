@@ -9,6 +9,7 @@ import {
 } from '@/api/users'
 import type { DataTableHeader } from 'vuetify'
 import { formatTime } from '@/utils/date'
+import { groupName, groupColor } from '@/utils/group'
 import DialogConfirm from '@/components/DialogConfirm.vue'
 
 const { t } = useI18n()
@@ -39,23 +40,6 @@ getUsers()
   .finally(() => {
     loading.value = false
   })
-
-function groupColor(id: number) {
-  const name = groupName(id)
-  switch (name) {
-    case 'superuser':
-      return 'accent'
-    case 'admin':
-      return 'primary darken-3'
-    case 'staff':
-      return 'primary lighten-1'
-    default:
-      return ''
-  }
-}
-function groupName(id: number) {
-  return groups.value.find((group) => group.id === id)?.name || ''
-}
 
 const dialogDelete = ref<InstanceType<typeof DialogConfirm> | null>(null)
 function showDialogDelete(id: number) {
@@ -132,9 +116,9 @@ async function saveEdit() {
               <v-chip
                 v-for="(groupId, i) in item.groups"
                 :key="i"
-                :color="groupColor(groupId)"
+                :color="groupColor(groups, groupId)"
               >
-                {{ groupName(groupId) }}
+                {{ groupName(groups, groupId) }}
               </v-chip>
             </template>
             <template #item.joinDate="{ item }">{{

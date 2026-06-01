@@ -40,10 +40,10 @@
                     <v-chip
                       v-for="(groupId, i) in user?.groups"
                       :key="i"
-                      :color="groupColor(groupId)"
+                      :color="groupColor(groups, groupId)"
                       class="mr-1"
                     >
-                      {{ groupName(groupId) }}
+                      {{ groupName(groups, groupId) }}
                     </v-chip>
                   </v-list-item-title>
                 </v-list-item-content>
@@ -70,6 +70,7 @@ import {
   type Group,
 } from '@/api/users'
 import { formatTime } from '@/utils/date'
+import { groupName, groupColor } from '@/utils/group'
 
 const { t } = useI18n()
 const props = defineProps<{ id: string }>()
@@ -78,37 +79,18 @@ const error = ref('')
 const user = ref<IUserData | null>(null)
 const groups = ref<Group[]>([])
 
-getGroups()
-  .then((promise) => (groups.value = promise.data))
-  .catch((e) => {
-    Message.error(e)
-  })
-
-function groupColor(id: number) {
-  const name = groupName(id)
-  switch (name) {
-    case 'superuser':
-      return 'accent'
-    case 'admin':
-      return 'primary darken-3'
-    case 'staff':
-      return 'primary lighten-1'
-    default:
-      return ''
-  }
-}
-function groupName(id: number) {
-  return groups.value.find((group) => group.id === id)?.name || ''
-}
-
 onMounted(async () => {
   try {
     const userId = parseInt(props.id)
     if (isNaN(userId)) {
       throw new Error('Invalid user ID')
     }
-    const { data } = await getUser(userId)
-    user.value = data
+    const [userRes, groupsRes] = await Promise.all([
+      getUser(userId),
+      getGroups(),
+    ])
+    user.value = userRes.data
+    groups.value = groupsRes.data
   } catch (e) {
     error.value = t('errorLoading') || 'Failed to load user data'
     Message.error(e)
