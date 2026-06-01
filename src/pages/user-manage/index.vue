@@ -90,7 +90,7 @@ function showDialogDelete(id: number) {
               </v-chip>
             </template>
             <template #item.joinDate="{ item }">{{
-              formatTime(item.joinDate)
+              formatTime(item.joinDate, locale)
             }}</template>
             <template #item.actions="{ item }">
               <v-icon

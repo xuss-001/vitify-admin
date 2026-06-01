@@ -2,7 +2,7 @@
 import AppMessageItem from './AppMessageItem.vue'
 import { formatTime } from '@/utils/date'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const messageStore = useMessageStore()
 const { messages } = storeToRefs(messageStore)
 const messagesShown = computed(() =>
@@ -79,7 +79,7 @@ function toggleAll() {
             :elevation="showAll ? 0 : 10"
             @close="deleteMessage(message.id)"
           >
-            <small>{{ formatTime(message.time) }}</small>
+            <small>{{ formatTime(message.time, locale) }}</small>
             <div>
               {{ message.text }}
             </div>

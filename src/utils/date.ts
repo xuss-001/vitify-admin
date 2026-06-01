@@ -19,6 +19,8 @@ export function deltaTime(t1: string | Date, t2: string | Date) {
   return new Date(t1).getTime() - new Date(t2).getTime()
 }
 
-export function formatTime(time: string | Date) {
-  return new Date(time).toLocaleString('zh-CN', { hour12: false })
+const localeMap: Record<string, string> = { zh: 'zh-CN', en: 'en-US' }
+
+export function formatTime(time: string | Date, locale = 'zh') {
+  return new Date(time).toLocaleString(localeMap[locale] || locale, { hour12: false })
 }
