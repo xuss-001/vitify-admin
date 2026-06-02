@@ -33,7 +33,7 @@ const stats = ref([
     title: 'Messages',
     value: 9042,
     color: 'primary',
-    caption: 'Warnings: 300, erros: 47',
+    caption: 'Warnings: 300, errors: 47',
   },
   {
     icon: 'mdi-github',
