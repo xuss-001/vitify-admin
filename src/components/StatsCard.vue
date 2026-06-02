@@ -33,7 +33,7 @@ withDefaults(
         class="font-weight-regular text--primary d-inline-block ml-2"
         style="font-size: 18px"
       >
-        {{ value != null ? formatter(value) : '' }}
+        {{ value != null && !Number.isNaN(value) ? formatter(value) : '' }}
         <small v-if="unit">{{ unit }}</small>
       </h3>
       <v-divider />

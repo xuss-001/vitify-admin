@@ -38,7 +38,7 @@ const stats = ref([
   {
     icon: 'mdi-github',
     title: 'Github Stars',
-    value: NaN,
+    value: null,
     color: 'grey',
     caption: 'API has no response',
   },
